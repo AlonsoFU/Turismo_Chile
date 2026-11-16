@@ -5,6 +5,48 @@
   "use strict";
 
   var TILE = 256;
+
+  // Capas base gratuitas que NO piden API key y funcionan abriendo el HTML con doble clic.
+
+  var CAPAS = [
+
+    { nombre: "Mapa", url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+
+      attr: 'Tiles © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> · HERE, Garmin, OpenStreetMap y otros' },
+
+    { nombre: "Satélite", url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+
+      attr: 'Imágenes © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> · Maxar, Earthstar Geographics' },
+
+    { nombre: "Relieve", url: "https://tile.opentopomap.org/{z}/{x}/{y}.png",
+
+      attr: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a>' }
+
+  ];
+
+  var LS_CAPA = "turismo_chile_capa_v1";
+
+  function urlTile(i, z, x, y) {
+
+    return CAPAS[i].url.replace("{z}", z).replace("{x}", x).replace("{y}", y);
+
+  }
+
+  function respaldoTile() {
+
+    this._intento++;
+
+    if (this._intento < CAPAS.length) {
+
+      this.src = urlTile((this._capa + this._intento) % CAPAS.length, this._z, this._x, this._y);
+
+    } else {
+
+      this.style.visibility = "hidden";
+
+    }
+
+  }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   function project(lat, lon, z) {
@@ -31,6 +73,11 @@
     this.maxZoom = opts.maxZoom || 17;
     this.markers = [];
     this._popupId = null;
+    this.capa = 0;
+    try {
+      var guardada = parseInt(localStorage.getItem(LS_CAPA), 10);
+      if (CAPAS[guardada]) this.capa = guardada;
+    } catch (e) {}
     this._build();
     this._wire();
     this.render();
@@ -55,7 +102,18 @@
 
     var attr = document.createElement("div");
     attr.className = "minimap-attr";
-    attr.innerHTML = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>';
+    this.attr = attr;
+
+    // Selector de capa base (Mapa / Satélite / Relieve)
+    var lc = document.createElement("div");
+    lc.className = "minimap-layers";
+    this.layerBtns = [];
+    CAPAS.forEach(function (c, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = c.nombre; b.title = "Ver " + c.nombre.toLowerCase();
+      b.addEventListener("click", function (e) { e.stopPropagation(); self.setLayer(i); });
+      lc.appendChild(b); self.layerBtns.push(b);
+    });
 
     var zc = document.createElement("div");
     zc.className = "minimap-zoom";
@@ -70,6 +128,21 @@
     el.appendChild(this.popup);
     el.appendChild(attr);
     el.appendChild(zc);
+    el.appendChild(lc);
+    this._marcarCapa();
+  };
+
+  MiniMap.prototype._marcarCapa = function () {
+    var c = CAPAS[this.capa];
+    this.attr.innerHTML = c.attr;
+    for (var i = 0; i < this.layerBtns.length; i++) this.layerBtns[i].classList.toggle("on", i === this.capa);
+  };
+  MiniMap.prototype.setLayer = function (i) {
+    if (i === this.capa || !CAPAS[i]) return;
+    this.capa = i;
+    try { localStorage.setItem(LS_CAPA, String(i)); } catch (e) {}
+    this._marcarCapa();
+    this.render();
   };
 
   MiniMap.prototype._wire = function () {
@@ -225,15 +298,17 @@
         var wtx = ((tx % ws) + ws) % ws;
         var img = document.createElement("img");
         img.className = "minimap-tile";
-        // CARTO Voyager: basemap CDN pensado para este uso (evita bloqueos 403
-        // que a veces aplica el servidor de OpenStreetMap desde archivos locales).
-        img.src = "https://basemaps.cartocdn.com/rastertiles/voyager/" + this.zoom + "/" + wtx + "/" + ty + ".png";
+        // Capas sin API key. Si un tile falla, se prueba con la siguiente capa
+        // y, si todas fallan (sin conexión), se oculta y queda el fondo.
+        img._z = this.zoom; img._x = wtx; img._y = ty; img._intento = 0;
+        img.src = urlTile(this.capa, this.zoom, wtx, ty);
         img.style.left = (tx * TILE - o.x) + "px";
         img.style.top = (ty * TILE - o.y) + "px";
         img.draggable = false;
         img.alt = "";
         // Si un tile falla (sin conexión o bloqueado), se oculta y queda gris.
-        img.onerror = function () { this.style.visibility = "hidden"; };
+        img.onerror = respaldoTile;
+        img._capa = this.capa;
         this.tiles.appendChild(img);
       }
     }

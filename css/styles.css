@@ -342,6 +342,28 @@ html, body {
   border-top-left-radius: 4px;
 }
 .minimap-attr a { color: #0066cc; }
+.minimap-layers {
+  position: absolute;
+  bottom: 22px;
+  right: 10px;
+  z-index: 600;
+  display: flex;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+.minimap-layers button {
+  border: 0;
+  border-right: 1px solid var(--borde);
+  background: #fff;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.minimap-layers button:last-child { border-right: 0; }
+.minimap-layers button:hover { background: #f0f0f0; }
+.minimap-layers button.on { background: #2e7d32; color: #fff; font-weight: 600; }
 
 /* Marcadores: insignia redonda con emoji y borde del color del tipo */
 .marker-badge {

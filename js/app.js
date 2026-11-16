@@ -248,7 +248,7 @@
         "</div>";
       return;
     }
-    // Solo las imágenes del mapa (OpenStreetMap) requieren internet; si no hay,
+    // Solo las imágenes del mapa (Esri / OpenTopoMap) requieren internet; si no hay,
     // el mapa se ve gris pero los marcadores, la lista y las fichas funcionan igual.
     map = new MiniMap(wrap, { center: [-38, -71], zoom: 4, minZoom: 3, maxZoom: 17 });
   }
