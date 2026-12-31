@@ -1097,9 +1097,11 @@ html, body {
   };
 
   // Ajusta centro y zoom para que se vean todos los puntos ([[lat, lon], ...]).
-  MiniMap.prototype.fitBounds = function (pts, pad) {
+  // padRight: espacio extra a la derecha (p. ej. para etiquetas junto a los marcadores).
+  MiniMap.prototype.fitBounds = function (pts, pad, padRight) {
     if (!pts || !pts.length) return;
     pad = pad == null ? 50 : pad;
+    var padR = padRight == null ? pad : padRight;
     var w = this.el.clientWidth, h = this.el.clientHeight;
     var z, a, b, minX, maxX, minY, maxY;
     for (z = this.maxZoom; z >= this.minZoom; z--) {
@@ -1109,10 +1111,10 @@ html, body {
         minX = Math.min(minX, a.x); maxX = Math.max(maxX, a.x);
         minY = Math.min(minY, a.y); maxY = Math.max(maxY, a.y);
       }
-      if (maxX - minX <= w - 2 * pad && maxY - minY <= h - 2 * pad) break;
+      if (maxX - minX <= w - pad - padR && maxY - minY <= h - 2 * pad) break;
     }
     z = Math.max(z, this.minZoom);
-    b = unproject((minX + maxX) / 2, (minY + maxY) / 2, z);
+    b = unproject((minX + maxX) / 2 + (padR - pad) / 2, (minY + maxY) / 2, z);
     this.setView([b.lat, b.lon], z);
   };
 

@@ -35,6 +35,8 @@
     .res.si { background: #fde2e1; color: #b42318; }
     .res.rec { background: #fef0c7; color: #93370d; }
     .res.no { background: #e3f4e8; color: #1b5e20; }
+    .gm-btn { display: inline-block; margin-top: 8px; font-size: 0.8rem; font-weight: 600; color: #1a73e8; text-decoration: none; border: 1px solid #c6dafc; border-radius: 6px; padding: 4px 8px; background: #f3f8ff; }
+    .gm { color: #1a73e8; font-weight: 600; text-decoration: none; }
     .nota { font-size: 0.75rem; color: var(--suave); line-height: 1.4; margin-top: 12px; }
     main { position: relative; height: 100vh; }
     #map { width: 100%; height: 100%; }
@@ -106,39 +108,48 @@
       { id: "d2", n: 2, color: "#1d4ed8", titulo: "Salto del Laja + Santa Bárbara", desde: "20–45 min",
         items: ["Miradores y bajada al Salto del Laja", "Playa en el río Biobío en Santa Bárbara", "Tarde libre en el hotel"],
         lugares: [
-          { nombre: "Salto del Laja", lat: -37.2667, lon: -72.3667, info: "Cascadas y miradores. ~20 min.", res: "no" },
-          { nombre: "Santa Bárbara (río Biobío)", lat: -37.665, lon: -72.02, info: "Playas de río. ~45 min.", res: "no" }
+          { nombre: "Salto del Laja", q: "Salto del Laja, Chile", lat: -37.2667, lon: -72.3667, info: "Cascadas y miradores. ~20 min.", res: "no" },
+          { nombre: "Santa Bárbara (río Biobío)", q: "Santa Bárbara, Biobío, Chile", lat: -37.665, lon: -72.02, info: "Playas de río. ~45 min.", res: "no" }
         ] },
       { id: "d3", n: 3, color: "#15803d", titulo: "PN Laguna del Laja (Antuco)", desde: "~1,5 h",
         items: ["Salto Las Chilcas (3 km, fácil)", "Laguna, ríos de lava y volcán Antuco", "Pase CONAF online obligatorio"],
         lugares: [
-          { nombre: "Antuco", lat: -37.33, lon: -71.68, info: "Pueblo de paso, último lugar con servicios.", res: "no" },
-          { nombre: "PN Laguna del Laja", lat: -37.38, lon: -71.42, info: "Salto Las Chilcas (fácil), volcán Antuco, laguna. 08:30–18:00.", res: "si" }
+          { nombre: "Antuco", q: "Antuco, Biobío, Chile", lat: -37.33, lon: -71.68, info: "Pueblo de paso, último lugar con servicios.", res: "no" },
+          { nombre: "PN Laguna del Laja", q: "Parque Nacional Laguna del Laja", lat: -37.38, lon: -71.42, info: "Salto Las Chilcas (fácil), volcán Antuco, laguna. 08:30–18:00.", res: "si" }
         ] },
       { id: "d4", n: 4, color: "#b45309", titulo: "PN Nahuelbuta (por Angol)", desde: "~1,5–2 h",
         items: ["Araucarias y mirador Piedra del Águila", "Camino de ripio: salir temprano", "Pase CONAF online · cerrado los lunes · entrada hasta 14:00"],
         lugares: [
-          { nombre: "Angol", lat: -37.80, lon: -72.71, info: "Ciudad de paso hacia el parque.", res: "no" },
-          { nombre: "PN Nahuelbuta · Piedra del Águila", lat: -37.83, lon: -73.03, info: "Araucarias, mirador. Mar–dom 8:30–18:00, entrada hasta 14:00.", res: "si" }
+          { nombre: "Angol", q: "Angol, Chile", lat: -37.80, lon: -72.71, info: "Ciudad de paso hacia el parque.", res: "no" },
+          { nombre: "PN Nahuelbuta · Piedra del Águila", q: "Piedra del Águila, Parque Nacional Nahuelbuta", lat: -37.83, lon: -73.03, info: "Araucarias, mirador. Mar–dom 8:30–18:00, entrada hasta 14:00.", res: "si" }
         ] },
       { id: "d5a", n: 5, sub: "A", color: "#dc2626", titulo: "Opción A: rafting Alto Biobío", desde: "~2 h",
         items: ["Rafting clase III, día completo (~$50 mil por persona)", "Preguntar si los recogen en Los Ángeles", "Reservar con días de anticipación"],
         lugares: [
-          { nombre: "Ralco · rafting Biobío", lat: -37.99, lon: -71.62, info: "Rafting clase III, lagunas y cultura pehuenche.", res: "si" }
+          { nombre: "Ralco · rafting Biobío", q: "Ralco, Alto Biobío, Chile", lat: -37.99, lon: -71.62, info: "Rafting clase III, lagunas y cultura pehuenche.", res: "si" }
         ] },
       { id: "d5b", n: 5, sub: "B", color: "#7c3aed", titulo: "Opción B: Concepción + Lota", desde: "~1,5–2 h",
         items: ["Mina Chiflón del Diablo (mar–dom, 10/12/14/16 h, desde 7 años)", "Parque Isidora Cousiño", "Península de Hualpén"],
         lugares: [
-          { nombre: "Lota · Chiflón del Diablo", lat: -37.093, lon: -73.163, info: "Mina bajo el mar. ~$10 mil por adulto (2024). Reserva recomendada.", res: "rec" },
-          { nombre: "Concepción", lat: -36.827, lon: -73.05, info: "Ciudad, costanera.", res: "no" },
-          { nombre: "Península de Hualpén", lat: -36.78, lon: -73.16, info: "Parque Pedro del Río Zañartu, Caleta Lenga.", res: "no" }
+          { nombre: "Lota · Chiflón del Diablo", q: "Mina Chiflón del Diablo, Lota", lat: -37.093, lon: -73.163, info: "Mina bajo el mar. ~$10 mil por adulto (2024). Reserva recomendada.", res: "rec" },
+          { nombre: "Concepción", q: "Concepción, Chile", lat: -36.827, lon: -73.05, info: "Ciudad, costanera.", res: "no" },
+          { nombre: "Península de Hualpén", q: "Parque Pedro del Río Zañartu, Hualpén", lat: -36.78, lon: -73.16, info: "Parque Pedro del Río Zañartu, Caleta Lenga.", res: "no" }
         ] },
       { id: "d6", n: 6, color: "#6b7280", titulo: "Mañana en el hotel y regreso", desde: "–",
         items: ["Piscina o tenis en la mañana", "Regreso"], lugares: [] },
       { id: "extra", n: "★", color: "#ca8a04", titulo: "Extra: Yumbel (20 de enero)", desde: "~45 min",
         items: ["Fiesta de San Sebastián, solo si coincide con las fechas"],
-        lugares: [ { nombre: "Yumbel", lat: -37.098, lon: -72.562, info: "Fiesta de San Sebastián, 20 de enero.", res: "no" } ] }
+        lugares: [ { nombre: "Yumbel", q: "Yumbel, Chile", lat: -37.098, lon: -72.562, info: "Fiesta de San Sebastián, 20 de enero.", res: "no" } ] }
     ];
+
+    var HOTEL_Q = "Hotel y Cabañas Las Mellizas Caja Los Andes, Los Ángeles, Chile";
+    // Ruta ida y vuelta desde el hotel, por caminos reales, en Google Maps
+    function gmaps(d) {
+      var u = "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + encodeURIComponent(HOTEL_Q) +
+        "&destination=" + encodeURIComponent(HOTEL_Q) +
+        "&waypoints=" + encodeURIComponent(d.lugares.map(function (l) { return l.q; }).join("|"));
+      return u;
+    }
 
     var RES = { si: ["si", "Reservar"], rec: ["rec", "Reserva recomendada"], no: ["no", "Sin reserva"] };
 
@@ -163,7 +174,8 @@
             id: d.id + "-" + i, lat: l.lat, lon: l.lon,
             html: '<div class="pin" style="--c:' + d.color + '">' + esc(d.n) + esc(d.sub || "") + '<span class="lbl">' + esc(l.nombre) + "</span></div>",
             popupHtml: "<b>" + esc(l.nombre) + "</b>" + esc(etiqueta(d)) + " · " + esc(d.desde) + " desde el hotel<br>" +
-              esc(l.info) + ' <span class="res ' + r[0] + '">' + r[1] + "</span>"
+              esc(l.info) + ' <span class="res ' + r[0] + '">' + r[1] + "</span>" +
+              '<br><a class="gm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l.q) + '">Ver en Google Maps ↗</a>'
           });
         });
         ruta.push([HOTEL.lat, HOTEL.lon]);
@@ -172,7 +184,7 @@
       map.addMarker({ id: "hotel", lat: HOTEL.lat, lon: HOTEL.lon, html: '<div class="pin hotel">🏨<span class="lbl">Hotel Las Mellizas</span></div>',
         popupHtml: "<b>" + esc(HOTEL.nombre) + "</b>" + esc(HOTEL.info) });
       document.body.classList.toggle("todos", activo === "todos");
-      map.fitBounds(pts, 60);
+      map.fitBounds(pts, 50, 200);
       document.querySelectorAll(".chip").forEach(function (c) { c.classList.toggle("on", c.dataset.id === activo); });
       document.querySelectorAll(".dia").forEach(function (c) { c.classList.toggle("on", c.dataset.id === activo); });
     }
@@ -199,8 +211,9 @@
       var tags = d.lugares.map(function (l) { var r = RES[l.res]; return esc(l.nombre) + ' <span class="res ' + r[0] + '">' + r[1] + "</span>"; }).join("<br>");
       card.innerHTML = '<h2><span class="num">' + esc(d.n) + esc(d.sub || "") + "</span>" + esc(d.titulo) + "</h2><ul>" +
         d.items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" +
-        '<div class="meta">🚗 Desde el hotel: ' + esc(d.desde) + (tags ? "<br>" + tags : "") + "</div>";
-      if (d.lugares.length) card.onclick = function () { elegir(d.id); };
+        '<div class="meta">🚗 Desde el hotel: ' + esc(d.desde) + (tags ? "<br>" + tags : "") + "</div>" +
+        (d.lugares.length ? '<a class="gm-btn" target="_blank" rel="noopener" href="' + gmaps(d) + '">🗺️ Abrir ruta del día en Google Maps</a>' : "");
+      if (d.lugares.length) card.onclick = function (e) { if (e.target.closest("a")) return; elegir(d.id); };
       cont.appendChild(card);
     });
 
