@@ -313,8 +313,69 @@
       }
     }
     this.mk.style.transform = "";
+    this._drawLines(o);
     for (var i = 0; i < this.markers.length; i++) this._placeMarker(this.markers[i]);
     if (this._popupId != null) this._positionPopup();
+  };
+
+  /* ---------- Líneas (rutas) ---------- */
+  // addLine({ points: [[lat, lon], ...], color: "#c00", width: 3, dash: "6 4" })
+  MiniMap.prototype.addLine = function (l) {
+    (this.lines = this.lines || []).push(l);
+    this.render();
+  };
+  MiniMap.prototype.clearLines = function () {
+    this.lines = [];
+    if (this.svg && this.svg.parentNode) this.svg.parentNode.removeChild(this.svg);
+  };
+  MiniMap.prototype._drawLines = function (o) {
+    if (!this.lines || !this.lines.length) return;
+    var NS = "http://www.w3.org/2000/svg";
+    if (!this.svg) {
+      this.svg = document.createElementNS(NS, "svg");
+      this.svg.setAttribute("class", "minimap-lines");
+      this.svg.style.position = "absolute";
+      this.svg.style.left = "0";
+      this.svg.style.top = "0";
+      this.svg.style.overflow = "visible";
+      this.svg.style.pointerEvents = "none";
+    }
+    // clearMarkers() vacía la capa: se vuelve a insertar debajo de los marcadores
+    if (this.svg.parentNode !== this.mk) this.mk.insertBefore(this.svg, this.mk.firstChild);
+    this.svg.setAttribute("width", o.w);
+    this.svg.setAttribute("height", o.h);
+    var html = "";
+    for (var i = 0; i < this.lines.length; i++) {
+      var l = this.lines[i], d = "";
+      for (var j = 0; j < l.points.length; j++) {
+        var p = project(l.points[j][0], l.points[j][1], this.zoom);
+        d += (j ? "L" : "M") + (p.x - o.x).toFixed(1) + " " + (p.y - o.y).toFixed(1);
+      }
+      html += '<path d="' + d + '" fill="none" stroke="' + (l.color || "#333") + '" stroke-width="' + (l.width || 3) +
+        '" stroke-linecap="round" stroke-linejoin="round"' + (l.dash ? ' stroke-dasharray="' + l.dash + '"' : "") +
+        ' opacity="' + (l.opacity || 0.85) + '"/>';
+    }
+    this.svg.innerHTML = html;
+  };
+
+  // Ajusta centro y zoom para que se vean todos los puntos ([[lat, lon], ...]).
+  MiniMap.prototype.fitBounds = function (pts, pad) {
+    if (!pts || !pts.length) return;
+    pad = pad == null ? 50 : pad;
+    var w = this.el.clientWidth, h = this.el.clientHeight;
+    var z, a, b, minX, maxX, minY, maxY;
+    for (z = this.maxZoom; z >= this.minZoom; z--) {
+      minX = minY = Infinity; maxX = maxY = -Infinity;
+      for (var i = 0; i < pts.length; i++) {
+        a = project(pts[i][0], pts[i][1], z);
+        minX = Math.min(minX, a.x); maxX = Math.max(maxX, a.x);
+        minY = Math.min(minY, a.y); maxY = Math.max(maxY, a.y);
+      }
+      if (maxX - minX <= w - 2 * pad && maxY - minY <= h - 2 * pad) break;
+    }
+    z = Math.max(z, this.minZoom);
+    b = unproject((minX + maxX) / 2, (minY + maxY) / 2, z);
+    this.setView([b.lat, b.lon], z);
   };
 
   MiniMap.prototype._find = function (id) {
