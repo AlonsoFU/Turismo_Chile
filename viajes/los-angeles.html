@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viaje Los Ángeles — 5 noches</title>
+  <style>
+    :root {
+      --texto: #1f2933; --suave: #52606d; --borde: #e1e5ea; --bg: #f4f6f8;
+      --sombra: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--texto); background: var(--bg);
+      display: grid; grid-template-columns: 380px 1fr; height: 100vh;
+    }
+    aside { overflow-y: auto; background: #fff; border-right: 1px solid var(--borde); padding: 16px; }
+    h1 { font-size: 1.15rem; margin: 0 0 4px; }
+    .sub { color: var(--suave); font-size: 0.85rem; margin: 0 0 12px; line-height: 1.4; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip {
+      border: 2px solid var(--c, #999); background: #fff; color: var(--texto);
+      border-radius: 999px; padding: 5px 11px; font-size: 0.82rem; cursor: pointer; font-weight: 600;
+    }
+    .chip.on { background: var(--c, #999); color: #fff; }
+    .dia { border: 1px solid var(--borde); border-left: 5px solid var(--c); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; }
+    .dia.on { box-shadow: 0 0 0 2px var(--c); }
+    .dia h2 { font-size: 0.95rem; margin: 0 0 6px; display: flex; gap: 8px; align-items: center; }
+    .num { background: var(--c); color: #fff; border-radius: 50%; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; flex: none; }
+    .dia ul { margin: 0; padding-left: 18px; font-size: 0.85rem; line-height: 1.45; }
+    .dia .meta { font-size: 0.78rem; color: var(--suave); margin-top: 6px; }
+    .res { display: inline-block; font-size: 0.72rem; font-weight: 700; border-radius: 4px; padding: 1px 6px; margin-left: 4px; }
+    .res.si { background: #fde2e1; color: #b42318; }
+    .res.rec { background: #fef0c7; color: #93370d; }
+    .res.no { background: #e3f4e8; color: #1b5e20; }
+    .gm-btn { display: inline-block; margin-top: 8px; font-size: 0.8rem; font-weight: 600; color: #1a73e8; text-decoration: none; border: 1px solid #c6dafc; border-radius: 6px; padding: 4px 8px; background: #f3f8ff; }
+    .gm { color: #1a73e8; font-weight: 600; text-decoration: none; }
+    .nota { font-size: 0.75rem; color: var(--suave); line-height: 1.4; margin-top: 12px; }
+    main { position: relative; height: 100vh; }
+    #map { width: 100%; height: 100%; }
+
+    /* MiniMap */
+    .minimap-tiles, .minimap-markers { position: absolute; top: 0; left: 0; will-change: transform; }
+    .minimap-markers { pointer-events: none; }
+    .minimap-tile { position: absolute; width: 256px; height: 256px; user-select: none; }
+    .minimap-marker { position: absolute; width: 28px; height: 28px; margin-left: -14px; margin-top: -14px; pointer-events: auto; cursor: pointer; }
+    .minimap-popup {
+      position: absolute; transform: translate(-50%, -100%); background: #fff; border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); padding: 8px 10px; min-width: 170px; max-width: 240px;
+      z-index: 500; pointer-events: auto; font-size: 0.82rem; line-height: 1.4;
+    }
+    .minimap-popup::after { content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border: 6px solid transparent; border-top-color: #fff; border-bottom: 0; }
+    .minimap-popup b { display: block; font-size: 0.9rem; margin-bottom: 2px; }
+    .minimap-zoom { position: absolute; top: 10px; left: 10px; z-index: 600; display: flex; flex-direction: column; gap: 2px; }
+    .minimap-zoom button { width: 32px; height: 32px; border: 1px solid var(--borde); background: #fff; font-size: 1.1rem; cursor: pointer; border-radius: 6px; box-shadow: var(--sombra); }
+    .minimap-attr { position: absolute; bottom: 0; right: 0; background: rgba(255,255,255,0.75); font-size: 10px; padding: 1px 5px; z-index: 600; border-top-left-radius: 4px; }
+    .minimap-attr a { color: #0066cc; }
+    .minimap-layers { position: absolute; bottom: 22px; right: 10px; z-index: 600; display: flex; border: 1px solid var(--borde); border-radius: 6px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+    .minimap-layers button { border: 0; border-right: 1px solid var(--borde); background: #fff; padding: 6px 10px; font-size: 0.8rem; cursor: pointer; }
+    .minimap-layers button:last-child { border-right: 0; }
+    .minimap-layers button.on { background: #2e7d32; color: #fff; font-weight: 600; }
+
+    .pin {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--c); color: #fff; border: 2px solid #fff;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+    }
+    .pin { position: relative; }
+    .lbl {
+      position: absolute; left: 30px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+      background: rgba(255,255,255,0.92); color: #111; font-size: 11px; font-weight: 600;
+      padding: 1px 5px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.25); pointer-events: none;
+    }
+    .pin.hotel { background: #fff; color: #111; border: 3px solid #111; font-size: 15px; width: 34px; height: 34px; margin: -3px; }
+
+    @media (max-width: 800px) {
+      body { grid-template-columns: 1fr; grid-template-rows: 55vh auto; height: auto; }
+      main { grid-row: 1; height: 55vh; }
+      aside { grid-row: 2; border-right: 0; }
+      body.todos .lbl { display: none; } /* en celular, nombres solo al elegir un día */
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>🏨 Los Ángeles · 5 noches</h1>
+    <p class="sub">Base: Hotel y Cabañas Las Mellizas (Caja Los Andes). Salidas por el día y vuelta a dormir al hotel. Toca un día para verlo en el mapa.</p>
+    <div class="chips" id="chips"></div>
+    <div id="dias"></div>
+    <p class="nota">
+      Las líneas punteadas unen el hotel con cada parada en línea recta (no son el camino real). Tiempos aproximados en auto desde el hotel. La ubicación del hotel es aproximada (Ruta 5 Sur km 495, cruce Perales).
+      Pases de CONAF en pasesparques.cl. Nahuelbuta cierra los lunes y su última entrada es a las 14:00.
+    </p>
+  </aside>
+  <main><div id="map"></div></main>
+
+  <script src="../js/minimap.js"></script>
+  <script>
+    var HOTEL = { id: "hotel", nombre: "Hotel Las Mellizas (Caja Los Andes)", lat: -37.42, lon: -72.40,
+      info: "Piscina techada y exterior (dic–feb), sauna, gimnasio, tenis, restaurante." };
+
+    var DIAS = [
+      { id: "d1", n: 1, color: "#6b7280", titulo: "Llegada y hotel", desde: "–",
+        items: ["Llegada (~6 h en auto desde Santiago o ~1,5–2 h desde el aeropuerto de Concepción)", "Instalarse y piscina del hotel"],
+        lugares: [] },
+      { id: "d2", n: 2, color: "#1d4ed8", titulo: "Salto del Laja + Santa Bárbara", desde: "20–45 min",
+        items: ["Miradores y bajada al Salto del Laja", "Playa en el río Biobío en Santa Bárbara", "Tarde libre en el hotel"],
+        lugares: [
+          { nombre: "Salto del Laja", q: "Salto del Laja, Chile", lat: -37.2667, lon: -72.3667, info: "Cascadas y miradores. ~20 min.", res: "no" },
+          { nombre: "Santa Bárbara (río Biobío)", q: "Santa Bárbara, Biobío, Chile", lat: -37.665, lon: -72.02, info: "Playas de río. ~45 min.", res: "no" }
+        ] },
+      { id: "d3", n: 3, color: "#15803d", titulo: "PN Laguna del Laja (Antuco)", desde: "~1,5 h",
+        items: ["Salto Las Chilcas (3 km, fácil)", "Laguna, ríos de lava y volcán Antuco", "Pase CONAF online obligatorio"],
+        lugares: [
+          { nombre: "Antuco", q: "Antuco, Biobío, Chile", lat: -37.33, lon: -71.68, info: "Pueblo de paso, último lugar con servicios.", res: "no" },
+          { nombre: "PN Laguna del Laja", q: "Parque Nacional Laguna del Laja", lat: -37.38, lon: -71.42, info: "Salto Las Chilcas (fácil), volcán Antuco, laguna. 08:30–18:00.", res: "si" }
+        ] },
+      { id: "d4", n: 4, color: "#b45309", titulo: "PN Nahuelbuta (por Angol)", desde: "~1,5–2 h",
+        items: ["Araucarias y mirador Piedra del Águila", "Camino de ripio: salir temprano", "Pase CONAF online · cerrado los lunes · entrada hasta 14:00"],
+        lugares: [
+          { nombre: "Angol", q: "Angol, Chile", lat: -37.80, lon: -72.71, info: "Ciudad de paso hacia el parque.", res: "no" },
+          { nombre: "PN Nahuelbuta · Piedra del Águila", q: "Piedra del Águila, Parque Nacional Nahuelbuta", lat: -37.83, lon: -73.03, info: "Araucarias, mirador. Mar–dom 8:30–18:00, entrada hasta 14:00.", res: "si" }
+        ] },
+      { id: "d5a", n: 5, sub: "A", color: "#dc2626", titulo: "Opción A: rafting Alto Biobío", desde: "~2 h",
+        items: ["Rafting clase III, día completo (~$50 mil por persona)", "Preguntar si los recogen en Los Ángeles", "Reservar con días de anticipación"],
+        lugares: [
+          { nombre: "Ralco · rafting Biobío", q: "Ralco, Alto Biobío, Chile", lat: -37.99, lon: -71.62, info: "Rafting clase III, lagunas y cultura pehuenche.", res: "si" }
+        ] },
+      { id: "d5b", n: 5, sub: "B", color: "#7c3aed", titulo: "Opción B: Concepción + Lota", desde: "~1,5–2 h",
+        items: ["Mina Chiflón del Diablo (mar–dom, 10/12/14/16 h, desde 7 años)", "Parque Isidora Cousiño", "Península de Hualpén"],
+        lugares: [
+          { nombre: "Lota · Chiflón del Diablo", q: "Mina Chiflón del Diablo, Lota", lat: -37.093, lon: -73.163, info: "Mina bajo el mar. ~$10 mil por adulto (2024). Reserva recomendada.", res: "rec" },
+          { nombre: "Concepción", q: "Concepción, Chile", lat: -36.827, lon: -73.05, info: "Ciudad, costanera.", res: "no" },
+          { nombre: "Península de Hualpén", q: "Parque Pedro del Río Zañartu, Hualpén", lat: -36.78, lon: -73.16, info: "Parque Pedro del Río Zañartu, Caleta Lenga.", res: "no" }
+        ] },
+      { id: "d6", n: 6, color: "#6b7280", titulo: "Mañana en el hotel y regreso", desde: "–",
+        items: ["Piscina o tenis en la mañana", "Regreso"], lugares: [] },
+      { id: "extra", n: "★", color: "#ca8a04", titulo: "Extra: Yumbel (20 de enero)", desde: "~45 min",
+        items: ["Fiesta de San Sebastián, solo si coincide con las fechas"],
+        lugares: [ { nombre: "Yumbel", q: "Yumbel, Chile", lat: -37.098, lon: -72.562, info: "Fiesta de San Sebastián, 20 de enero.", res: "no" } ] }
+    ];
+
+    var HOTEL_Q = "Hotel y Cabañas Las Mellizas Caja Los Andes, Los Ángeles, Chile";
+    // Ruta ida y vuelta desde el hotel, por caminos reales, en Google Maps
+    function gmaps(d) {
+      var u = "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + encodeURIComponent(HOTEL_Q) +
+        "&destination=" + encodeURIComponent(HOTEL_Q) +
+        "&waypoints=" + encodeURIComponent(d.lugares.map(function (l) { return l.q; }).join("|"));
+      return u;
+    }
+
+    var RES = { si: ["si", "Reservar"], rec: ["rec", "Reserva recomendada"], no: ["no", "Sin reserva"] };
+
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function etiqueta(d) { return "Día " + d.n + (d.sub || ""); }
+
+    var map = new MiniMap(document.getElementById("map"), { center: [-37.45, -72.3], zoom: 8, minZoom: 5, maxZoom: 16 });
+    var activo = "todos";
+
+    function dibujar() {
+      map.clearMarkers();
+      map.clearLines();
+      var pts = [[HOTEL.lat, HOTEL.lon]];
+      DIAS.forEach(function (d) {
+        if (activo !== "todos" && activo !== d.id) return;
+        if (!d.lugares.length) return;
+        var ruta = [[HOTEL.lat, HOTEL.lon]];
+        d.lugares.forEach(function (l, i) {
+          ruta.push([l.lat, l.lon]); pts.push([l.lat, l.lon]);
+          var r = RES[l.res];
+          map.addMarker({
+            id: d.id + "-" + i, lat: l.lat, lon: l.lon,
+            html: '<div class="pin" style="--c:' + d.color + '">' + esc(d.n) + esc(d.sub || "") + '<span class="lbl">' + esc(l.nombre) + "</span></div>",
+            popupHtml: "<b>" + esc(l.nombre) + "</b>" + esc(etiqueta(d)) + " · " + esc(d.desde) + " desde el hotel<br>" +
+              esc(l.info) + ' <span class="res ' + r[0] + '">' + r[1] + "</span>" +
+              '<br><a class="gm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l.q) + '">Ver en Google Maps ↗</a>'
+          });
+        });
+        ruta.push([HOTEL.lat, HOTEL.lon]);
+        map.addLine({ points: ruta, color: d.color, width: 3, dash: "7 5" });
+      });
+      map.addMarker({ id: "hotel", lat: HOTEL.lat, lon: HOTEL.lon, html: '<div class="pin hotel">🏨<span class="lbl">Hotel Las Mellizas</span></div>',
+        popupHtml: "<b>" + esc(HOTEL.nombre) + "</b>" + esc(HOTEL.info) });
+      document.body.classList.toggle("todos", activo === "todos");
+      map.fitBounds(pts, 50, 200);
+      document.querySelectorAll(".chip").forEach(function (c) { c.classList.toggle("on", c.dataset.id === activo); });
+      document.querySelectorAll(".dia").forEach(function (c) { c.classList.toggle("on", c.dataset.id === activo); });
+    }
+
+    function elegir(id) { activo = (activo === id && id !== "todos") ? "todos" : id; dibujar(); }
+
+    var chips = document.getElementById("chips");
+    var todos = document.createElement("button");
+    todos.className = "chip"; todos.dataset.id = "todos"; todos.textContent = "Todos"; todos.style.setProperty("--c", "#111");
+    todos.onclick = function () { elegir("todos"); };
+    chips.appendChild(todos);
+
+    var cont = document.getElementById("dias");
+    DIAS.forEach(function (d) {
+      if (d.lugares.length) {
+        var c = document.createElement("button");
+        c.className = "chip"; c.dataset.id = d.id; c.textContent = d.n === "★" ? "Extra" : etiqueta(d);
+        c.style.setProperty("--c", d.color);
+        c.onclick = function () { elegir(d.id); };
+        chips.appendChild(c);
+      }
+      var card = document.createElement("div");
+      card.className = "dia"; card.dataset.id = d.id; card.style.setProperty("--c", d.color);
+      var tags = d.lugares.map(function (l) { var r = RES[l.res]; return esc(l.nombre) + ' <span class="res ' + r[0] + '">' + r[1] + "</span>"; }).join("<br>");
+      card.innerHTML = '<h2><span class="num">' + esc(d.n) + esc(d.sub || "") + "</span>" + esc(d.titulo) + "</h2><ul>" +
+        d.items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" +
+        '<div class="meta">🚗 Desde el hotel: ' + esc(d.desde) + (tags ? "<br>" + tags : "") + "</div>" +
+        (d.lugares.length ? '<a class="gm-btn" target="_blank" rel="noopener" href="' + gmaps(d) + '">🗺️ Abrir ruta del día en Google Maps</a>' : "");
+      if (d.lugares.length) card.onclick = function (e) { if (e.target.closest("a")) return; elegir(d.id); };
+      cont.appendChild(card);
+    });
+
+    dibujar();
+  </script>
+</body>
+</html>
